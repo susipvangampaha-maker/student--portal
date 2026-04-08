@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Susipvan Higher Educational Center</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f6f9;
+    text-align: center;
+}
+
+/* HEADER */
+header {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    background: #0a3d62;
+    color: white;
+}
+
+header img {
+    height: 60px;
+    margin-right: 15px;
+}
+
+.container {
+    margin-top: 80px;
+}
+
+/* INPUT */
+input {
+    padding: 12px;
+    width: 260px;
+    margin: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* BUTTON */
+button {
+    padding: 12px 25px;
+    background: #0a3d62;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #07406d;
+}
+
+/* SECTIONS */
+#emailSection, #thankyouSection {
+    display: none;
+}
+
+#thankyouSection {
+    color: green;
+}
+</style>
+
+<script>
+let currentStudent = "";
+let currentBarcode = "";
+
+// Student database
+const students = {
+    "80500595": "WDS FERNANDO"
+};
+
+// Step 1: Check Barcode
+function checkBarcode() {
+    const barcode = document.getElementById("barcode").value.trim();
+
+    if (students[barcode]) {
+        currentStudent = students[barcode];
+        currentBarcode = barcode;
+
+        document.getElementById("barcodeSection").style.display = "none";
+        document.getElementById("emailSection").style.display = "block";
+
+        document.getElementById("studentTitle").innerText =
+            currentStudent + " - Attendance Report";
+    } else {
+        alert("Invalid Barcode Number!");
+    }
+}
+
+// Step 2: Open Gmail App
+function sendRequest() {
+    const email = document.getElementById("email").value.trim();
+
+    if (!email || !email.includes("@")) {
+        alert("Enter a valid email!");
+        return;
+    }
+
+    const subject = "Request Report";
+    const body =
+        "Barcode: " + currentBarcode + "\n" +
+        "Student: " + currentStudent + "\n" +
+        "User Email: " + email;
+
+    // Gmail App link
+    const gmailApp =
+        "googlegmail://co?to=susipvangampaha@gmail.com" +
+        "&subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+    // Fallback
+    const fallback =
+        "mailto:susipvangampaha@gmail.com" +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+    // Try opening Gmail app
+    window.location.href = gmailApp;
+
+    // Fallback if Gmail not installed
+    setTimeout(() => {
+        window.location.href = fallback;
+    }, 1200);
+
+    // Show Thank You
+    document.getElementById("emailSection").style.display = "none";
+    document.getElementById("thankyouSection").style.display = "block";
+}
+
+// Enter key support
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("barcode").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") checkBarcode();
+    });
+
+    document.getElementById("email").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") sendRequest();
+    });
+});
+</script>
+
+</head>
+
+<body>
+
+<header>
+    <!-- Put your logo file here -->
+    <img src="logo.png" alt="Logo">
+    <h2>Susipvan Higher Educational Center</h2>
+</header>
+
+<div class="container">
+
+    <!-- BARCODE SECTION -->
+    <div id="barcodeSection">
+        <h3>Student Portal</h3>
+        <input type="text" id="barcode" placeholder="Enter Barcode Number">
+        <br>
+        <button onclick="checkBarcode()">Submit</button>
+    </div>
+
+    <!-- EMAIL SECTION -->
+    <div id="emailSection">
+        <h3 id="studentTitle"></h3>
+        <p>Enter your email to request report</p>
+
+        <input type="email" id="email" placeholder="Enter your Email">
+        <br>
+        <button onclick="sendRequest()">Get Report</button>
+    </div>
+
+    <!-- THANK YOU -->
+    <div id="thankyouSection">
+        <h2>✅ Thank You!</h2>
+        <p>Gmail app will open. Please press SEND to complete request.</p>
+    </div>
+
+</div>
+
+</body>
+</html>
